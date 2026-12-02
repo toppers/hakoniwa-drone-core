@@ -320,8 +320,8 @@ This simulator supports the following diverse configuration patterns, which can 
 
 *   **Required Tools**
     *   pyenv
-        *   python: version 3.12.0
-            *   Does not work with 3.13 or later.
+        *   python: version 3.12 or later (3.14 recommended)
+            *   Works with 3.12 or later.
     *   For macOS, it does not work with the Python installed by homebrew (use the pyenv Python).
     *   To use `mac.zip` on macOS, install GLFW with Homebrew:
 
@@ -337,7 +337,7 @@ The required environments and tools differ for each, so please check the followi
 | Item | Description | With Hakoniwa | Without Hakoniwa |
 |---|---|---|---|
 | OS Environment | Windows / macOS (Arm supported) / Linux / WSL2 | ✅ | ✅ |
-| Python Environment | Use `Python 3.12.0` | ✅ | ✅ |
+| Python Environment | Use `Python 3.12 or later` | ✅ | ✅ |
 | Unity | Required to run [hakoniwa-unity-drone](https://github.com/hakoniwalab/hakoniwa-unity-drone) | ✅ | ❌ |
 | Unreal Engine | Required to run [hakoniwa-unreal-drone](https://github.com/hakoniwalab/hakoniwa-unreal-drone) | ✅ | ❌ |
 | hakoniwa-core-cpp-client | Required for connection with Hakoniwa core | ✅ | ❌ |
@@ -351,7 +351,7 @@ The required environments and tools differ for each, so please check the followi
 | ROS2 Integration (optional) | [hakoniwa-pdu-registry](https://github.com/hakoniwalab/hakoniwa-pdu-registry) etc. | ✅ | ❌ |
 
 📌 **Notes**
-- Python is fixed at **3.12.0** (others are not supported)
+- Python **3.12 or later** is supported
 - On a Mac environment, it does not work with Python installed via `homebrew`
 - Unity Editor requires Unity 6.0 or later
 - Unreal Engine has been confirmed to work with Unreal Engine 5.6 or later
