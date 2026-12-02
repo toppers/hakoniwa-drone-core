@@ -250,7 +250,7 @@ hako_msgs/DisturbanceBoundary    d_boundary
 
 ## 前提条件
 
-- Python 3.12 がインストールされていること
+- Python 3.12 以上（推奨 3.14）がインストールされていること
 - Unityエディタの準備ができており、hakoniwa-unity-drone/simulationプロジェクトを開いてていること
 - `bash`が使用できる環境であること
 - 現時点のサポートOS：MacOS, Ubuntu22.0.4, 24.04

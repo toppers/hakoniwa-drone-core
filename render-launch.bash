@@ -10,7 +10,7 @@ import sysconfig; print(sysconfig.get_paths().get("platlib",""))
 PY
 )"
 
-# 現在の python の site-packages（pyenv 3.12.3 を選んでおくと吉）
+# 現在の python の site-packages（Python 3.12 以上、推奨 3.14を選んでおくと吉）
 PYENV_SITE="$(python - <<'PY' 2>/dev/null || true
 import site
 cands=[]

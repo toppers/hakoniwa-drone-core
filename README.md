@@ -30,19 +30,19 @@ For commercial licensing inquiries:
 
 ## クロスプラットフォーム・ビルド入口
 
-ネイティブビルドの標準入口は `tools/hako.py` です。Python 3.12 を前提とし、
+ネイティブビルドの標準入口は `tools/hako.py` です。Python 3.12 以上（推奨 3.14）を前提とし、
 ユーザー向け設定 `hakoniwa-build.yaml` を検証してから既存CMakeへ渡します。
 Business Pack環境でのOS別手順は、箱庭ドローンPROの納品物の中の
 `pro-docs/business-pack/build.md`を参照してください。
 
 ```bash
 export HAKO_FOUNDATION_ROOT=/path/to/business-pack/work/foundation/install
-python3.12 tools/hako.py prepare
-python3.12 tools/hako.py doctor
-python3.12 tools/hako.py build
-python3.12 tools/hako.py test
-python3.12 tools/hako.py install
-python3.12 tools/hako.py package
+python3 tools/hako.py prepare
+python3 tools/hako.py doctor
+python3 tools/hako.py build
+python3 tools/hako.py test
+python3 tools/hako.py install
+python3 tools/hako.py package
 ```
 
 箱庭ビジネスパックで `python tools/workspace.py enter` を実行した環境では、
@@ -88,13 +88,13 @@ macOSでMuJoCo SDKが未配置の場合も、共通の`python tools/hako.py prep
 
 ```bash
 export HAKO_FOUNDATION_ROOT=/path/to/512-profile/foundation/install
-python3.12 tools/hako.py doctor \
+python3 tools/hako.py doctor \
   --config config/build/hakoniwa-build-512.yaml
-python3.12 tools/hako.py build \
+python3 tools/hako.py build \
   --config config/build/hakoniwa-build-512.yaml
-python3.12 tools/hako.py test \
+python3 tools/hako.py test \
   --config config/build/hakoniwa-build-512.yaml
-python3.12 tools/hako.py install \
+python3 tools/hako.py install \
   --config config/build/hakoniwa-build-512.yaml
 ```
 
@@ -411,8 +411,8 @@ v3.6.0での対応:
 
 * 必要なツール類
   * pyenv
-    * python: version 3.12.0
-      * 3.13以降では動きません。
+    * python: version 3.12 以上
+      * 3.14 を推奨します。
 * MacOSの場合、homebrewでインストールしたPythonでは動きません（pyenvのPythonを使ってください）。
 * macOS向けの`mac.zip`を使う場合は、GLFWをHomebrewでインストールしてください。
 
@@ -428,7 +428,7 @@ v3.6.0での対応:
 | 項目 | 説明 | 箱庭あり版 | 箱庭なし版 |
 |------|------|------------|------------|
 | OS環境 | Windows / macOS (Arm対応) / Linux / WSL2 | ✅ | ✅ |
-| Python環境 | `Python 3.12.0` を使用 | ✅ | ✅ |
+| Python環境 | `Python 3.12 以上` を使用 | ✅ | ✅ |
 | Unity | [hakoniwa-unity-drone](https://github.com/hakoniwalab/hakoniwa-unity-drone) の実行に必要 | ✅ | ❌ |
 | Unreal Engine | [hakoniwa-unreal-drone](https://github.com/hakoniwalab/hakoniwa-unreal-drone) の実行に必要 | ✅ | ❌ |
 | hakoniwa-core-cpp-client | 箱庭コアとの接続に必須 | ✅ | ❌ |
@@ -442,7 +442,7 @@ v3.6.0での対応:
 | ROS2連携 (任意) | [hakoniwa-pdu-registry](https://github.com/hakoniwalab/hakoniwa-pdu-registry) など | ✅ | ❌ |
 
 📌 **備考**
-- Pythonは **3.12.0** 固定（それ以外は非対応）
+- Pythonは **3.12 以上** に対応
 - Mac環境では `homebrew` 経由のPythonでは動作しません
 - Unityエディタは、Unity6.0以降が必要です
 - Unreal Engineは、Unreal Engine 5.6以降で動作確認しています

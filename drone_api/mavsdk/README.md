@@ -96,7 +96,7 @@ Docker: hakoniwa-drone-core
 - Git
 - CMake、GCC/G++、Make（PX4やDockerイメージを自分でビルドする場合）
 - PX4-Autopilot の SITL ビルド済みディレクトリ
-- Python 3（Dockerイメージ内に含まれる。ローカルでpymavlinkを動かす場合はPython 3.12推奨）
+- Python 3（Dockerイメージ内に含まれる。ローカルでpymavlinkを動かす場合はPython 3.12以上、3.14推奨）
 - `pymavlink`（Dockerイメージに含まれる）
 - Windows 側のWebブラウザ
 - QGroundControl（QGC、PX4状態確認用。推奨・任意）

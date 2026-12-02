@@ -70,8 +70,6 @@ fi
 
 if [[ -n "${VIRTUAL_ENV:-}" && -x "${VIRTUAL_ENV}/bin/python" ]]; then
   DEFAULT_PYTHON_BIN="${VIRTUAL_ENV}/bin/python"
-elif [[ "${OS}" == "Darwin" && -x "${HOME}/.pyenv/versions/3.12.3/bin/python" ]]; then
-  DEFAULT_PYTHON_BIN="${HOME}/.pyenv/versions/3.12.3/bin/python"
 else
   DEFAULT_PYTHON_BIN="$(command -v python3)"
 fi
