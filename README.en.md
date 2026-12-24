@@ -310,8 +310,7 @@ This simulator supports the following diverse configuration patterns, which can 
 
 *   **Supported OS**
     *   Arm-based Mac
-    *   Windows 11
-    *   Windows WSL2
+    *   Windows WSL2 (Windows binaries are not provided; use the Linux package in WSL2)
     *   Ubuntu 22.04, 24.04
 
 *   **Build/Test Tools**
@@ -336,7 +335,7 @@ The required environments and tools differ for each, so please check the followi
 
 | Item | Description | With Hakoniwa | Without Hakoniwa |
 |---|---|---|---|
-| OS Environment | Windows / macOS (Arm supported) / Linux / WSL2 | ✅ | ✅ |
+| OS Environment | macOS (Arm supported) / Linux / Windows (WSL2) | ✅ | ✅ |
 | Python Environment | Use `Python 3.12 or later` | ✅ | ✅ |
 | Unity | Required to run [hakoniwa-unity-drone](https://github.com/hakoniwalab/hakoniwa-unity-drone) | ✅ | ❌ |
 | Unreal Engine | Required to run [hakoniwa-unreal-drone](https://github.com/hakoniwalab/hakoniwa-unreal-drone) | ✅ | ❌ |
@@ -370,10 +369,11 @@ To run this simulator, you need to download and unzip the **binary ZIP file for 
 | File Name | Supported OS | Description |
 |---|---|---|
 | `mac.zip` | macOS | Supports Arm Macs such as M1/M2/M3 |
-| `lnx.zip` | Ubuntu | Supports Ubuntu 22.04 / 24.04 |
-| `win.zip` | Windows | Supports Windows 11 |
+| `lnx.zip` | Ubuntu | Supports Ubuntu 22.04 / 24.04 (on Windows, use it in WSL2) |
 
-Every OS package includes its MuJoCo shared library and the MuJoCo license texts. The Windows package also includes `glfw3.dll` and its license text; macOS uses GLFW from Homebrew. Windows needs the Microsoft Visual C++ 2015-2022 Redistributable (x64); install it from Microsoft if the PC does not have it.
+> Windows binaries (`win.zip`) are not provided, and those of past releases have been withdrawn. On Windows, use `lnx.zip` in Ubuntu on WSL2.
+
+Every OS package includes its MuJoCo shared library and the MuJoCo license texts. macOS uses GLFW from Homebrew.
 
 When you unzip the ZIP, it contains binary files like the following:
 
@@ -391,7 +391,6 @@ The release package includes it with the following names for each OS:
 
 - macOS: `mac-drone_visual_state_publisher`
 - Linux: `linux-drone_visual_state_publisher`
-- Windows: `win-drone_visual_state_publisher.exe` (v4.1.1 and later)
 
 Launcher scripts such as `tools/launch-fleets-scale-perf.bash` use this packaged binary by default.
 If needed, you can override it with `HAKO_VISUAL_STATE_PUBLISHER_BIN`.
