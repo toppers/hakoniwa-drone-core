@@ -1,5 +1,7 @@
 # Hakoniwa Drone Simulator v4.1.0 → v4.1.1 アップデート手順
 
+> Windows用のバイナリ（`win.zip`）は、公開を終了しました。以下の`win.zip`の記述は、公開当時のものです。
+
 ## はじめに
 
 Hakoniwa Drone Simulator v4.1.1は、v4.1.0公開後の修正を取り込み、
