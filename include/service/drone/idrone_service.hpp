@@ -5,6 +5,7 @@
 #include "controller/iaircraft_controller.hpp"
 #include "service/iservice_container.hpp"
 #include "service/iservice_pdu_types.hpp"
+#include <array>
 #include <cstdint>
 #include <atomic>
 #include <memory>
@@ -19,6 +20,9 @@ struct DroneServiceEkfStatus {
     bool in_air{false};
     bool at_rest{true};
     int flight_phase{0};
+    std::array<std::uint64_t, 3> acc_clip_pushes{};
+    std::int32_t bad_acc_clipping{-1};
+    std::int32_t bad_acc_vertical{-1};
 };
 
 struct DroneServiceEkfFlightStateOverride {

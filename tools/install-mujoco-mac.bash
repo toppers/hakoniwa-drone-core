@@ -12,9 +12,16 @@ INSTALL_DIR="${1}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 MUJOCO_VERSION="$(cat "${PROJECT_DIR}/MUJOCO_VERSION.txt")"
-ARCHIVE_NAME="mujoco-${MUJOCO_VERSION}-macos-universal2.dmg"
+ARCHIVE_NAME="mujoco-${MUJOCO_VERSION}-macos-arm64.dmg"
 ARCHIVE_DIR="${INSTALL_DIR}/vendor/downloads"
 ARCHIVE_PATH="${ARCHIVE_DIR}/${ARCHIVE_NAME}"
+
+if [ "$(uname -m)" != arm64 ]
+then
+    echo "MuJoCo ${MUJOCO_VERSION} has no package for Intel Macs" >&2
+    exit 1
+fi
+
 MOUNT_POINT="$(mktemp -d "${TMPDIR:-/tmp}/mujoco-mount.XXXXXX")"
 MOUNTED=0
 
@@ -43,21 +50,22 @@ MOUNTED=1
 
 # vendor/mujoco is generated SDK state.  Replace versioned inputs atomically
 # enough for repeated prepare runs; never leave an older dylib discoverable.
-rm -rf "${INSTALL_DIR}/vendor/mujoco/MuJoCo.framework"
+# Releases up to 3.x call it MuJoCo.framework.
+rm -rf "${INSTALL_DIR}/vendor/mujoco/MuJoCo.framework" "${INSTALL_DIR}/vendor/mujoco/mujoco.framework"
 rm -rf "${INSTALL_DIR}/vendor/mujoco/include/mujoco"
 find "${INSTALL_DIR}/vendor/mujoco/lib" -maxdepth 1 -type f \
     -name 'libmujoco.*.dylib' -delete
 mkdir -p "${INSTALL_DIR}/vendor/mujoco/include/mujoco"
 
-cp -rp "${MOUNT_POINT}/MuJoCo.app/Contents/Frameworks/MuJoCo.framework" \
+cp -Rp "${MOUNT_POINT}/MuJoCo.app/Contents/Frameworks/mujoco.framework" \
     "${INSTALL_DIR}/vendor/mujoco/"
 hdiutil detach "${MOUNT_POINT}"
 MOUNTED=0
 rmdir "${MOUNT_POINT}"
 
-cp -R "${INSTALL_DIR}/vendor/mujoco/MuJoCo.framework/Headers/." \
+cp -R "${INSTALL_DIR}/vendor/mujoco/mujoco.framework/Headers/." \
     "${INSTALL_DIR}/vendor/mujoco/include/mujoco/"
-cp "${INSTALL_DIR}/vendor/mujoco/MuJoCo.framework/Versions/Current/libmujoco.${MUJOCO_VERSION}.dylib" \
+cp "${INSTALL_DIR}/vendor/mujoco/mujoco.framework/Versions/Current/libmujoco.${MUJOCO_VERSION}.dylib" \
     "${INSTALL_DIR}/vendor/mujoco/lib/"
 
 echo "SUCCESS"

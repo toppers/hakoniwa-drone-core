@@ -1,5 +1,29 @@
 schema_version: 1
 profiles:
+  public-v5.5.0:
+    distribution_release: v5.5.0
+    managed_runtimes:
+      mujoco:
+        required: true
+        version_file: MUJOCO_VERSION.txt
+        platforms:
+          linux:
+            library: lnx/libmujoco.so.{version}
+          macos:
+            library: mac/libmujoco.{version}.dylib
+    platforms:
+      linux:
+        dependency_inspector: elf
+        binary_roles:
+          drone_service: lnx/linux-main_hako_drone_service
+          visual_state_publisher: lnx/linux-drone_visual_state_publisher
+        required_libraries: ["libmujoco.so.4.2.0", "libOpenGL.so.0", "libglfw.so.3"]
+      macos:
+        dependency_inspector: macho
+        binary_roles:
+          drone_service: mac/mac-main_hako_drone_service
+          visual_state_publisher: mac/mac-drone_visual_state_publisher
+        required_libraries: ["libmujoco.4.2.0.dylib", "libglfw.3.dylib"]
   public-v4.2.0:
     distribution_release: v4.2.0
     managed_runtimes:

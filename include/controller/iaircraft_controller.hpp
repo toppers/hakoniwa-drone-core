@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -23,6 +24,7 @@ enum class FlightPhase : std::uint8_t {
     Normal = 0,
     Takeoff = 1,
     Landing = 2,
+    Descend = 3,  // down without a horizontal position (chosen by a flight supervisor)
 };
 
 using ControlStageSkip = hako::config::ControlStageSkip;
@@ -37,6 +39,8 @@ struct PwmDuty {
     double d[HAKO_AIRCRAFT_MAX_ROTOR_NUM];
 };
 
+
+class IFlightSupervision;
 
 class IAircraftMixer {
 public:
@@ -64,6 +68,8 @@ public:
         (void)sink;
     }
     virtual PwmDuty run(mi_aircraft_control_out_t& in) = 0;
+    // Normalized motor thrust per actuator, before converting to PWM duty.
+    virtual std::array<double, HAKO_AIRCRAFT_MAX_ROTOR_NUM> motor_commands() const { return {}; }
 };
 class IAircraftController: public logger::ILog {
 private:
@@ -105,6 +111,8 @@ public:
     // without touching logs, configuration or targets.  DroneService calls it
     // when a flight starts, so a new takeoff does not inherit the last one.
     virtual void reset_control_state() {}
+    // The flight supervision (controller/flight_supervision.hpp); nullptr: the controller has none.
+    virtual IFlightSupervision* flight_supervision() { return nullptr; }
     // Skips due stage runs with a seeded probability (timing disturbance); default: never.
     virtual void set_stage_skip(const ControlStageSkip& skip) { (void)skip; }
     virtual void reset() = 0;

@@ -2,6 +2,8 @@
 
 #include "isensor.hpp"
 
+#include <cstdint>
+
 namespace hako::aircraft {
 
 class ISensorGps : public ISensor {
@@ -30,6 +32,10 @@ public:
     virtual DroneGpsDataType sensor_value() = 0;
     virtual double speed_accuracy_mps() const { return 0.5; }
     virtual bool uses_metric_accuracy() const { return false; }
+    // Zero means no sample sequence is available yet.
+    virtual std::uint64_t sample_sequence() const { return 0; }
+    // A counting source reports true even before it makes its first sample.
+    virtual bool has_sample_sequence() const { return false; }
 };
 
 }

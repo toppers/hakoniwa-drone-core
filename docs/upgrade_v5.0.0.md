@@ -1,5 +1,7 @@
 # Hakoniwa Drone Simulator v4.2.0 → v5.0.0 アップデート手順
 
+> Windows用のバイナリ（`win.zip`）は、公開を終了しました。以下の`win.zip`の記述は、公開当時のものです。
+
 ## はじめに
 
 Hakoniwa Drone Simulator v5.0.0は、**センサモデル v2を標準にした**リリースです。センサの取り付け位置・

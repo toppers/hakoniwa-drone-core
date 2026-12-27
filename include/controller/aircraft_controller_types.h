@@ -87,6 +87,12 @@ typedef struct {
     double p_dot; /* angular acceleration x in body frame (FRD), [rad/s^2] */
     double q_dot; /* angular acceleration y in body frame (FRD), [rad/s^2] */
     double r_dot; /* angular acceleration z in body frame (FRD), [rad/s^2] */
+#ifdef HAKO_ENABLE_GYRO_SAMPLE_INPUT
+    unsigned long long gyro_sample_time_usec;
+    int gyro_sample_updated;
+    double rotor_rad_per_sec[HAKO_AIRCRAFT_MAX_ROTOR_NUM];
+    unsigned int rotor_count;
+#endif
 } mi_aircraft_control_in_t;
 
 static inline void mi_aircraft_control_in_set_radio_control(

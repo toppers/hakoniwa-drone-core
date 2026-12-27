@@ -14,7 +14,7 @@
     新しい項目が黙って無視されるのを防ぐためです。
 - **validatedWith**: (オプション) この設定（チューニングした値）を作って確かめた環境の記録。すべての項目は省略できます。
   - **droneProVersion**、**droneProSha**: Drone PROの版とgitのSHA（作業ツリーが汚れていれば`-dirty`付き）。
-  - **mujoco**: MuJoCoの版（例: `"3.16.0"`）。
+  - **mujoco**: MuJoCoの版（例: `"4.2.0"`）。
   - **px4Adapter**、**px4Autopilot**: PX4アダプターとPX4-AutopilotのSHA。
   - **ardupilotAdapter**、**ardupilot**: ArduPilotアダプターとArduPilotのSHA。
   - **recordedAt**、**by**: 記録した日と、記録したツール。
@@ -49,7 +49,15 @@ SITLで飛ばすときの設定は、[SITLで使う設定](#sitlで使う設定)
   - **precision**: 小数の値の精度。`f64`（既定、倍精度）または `f32`（単精度）。`binary` のときだけ指定できます
     （`csv` で `f32` を指定すると設定エラー）。`f32` で単精度になるのは倍精度の列だけで、時刻・整数・真偽値・文字列は元の型のままです。
   - **interval_msec**: ログを書く間隔（シミュレーション時刻、正の整数、単位 ms）。既定 1。各ログファイルで、
-    最初の行と、前に書いた行から `interval_msec` 以上たった行だけを書きます。1 なら全周期を書きます。
+    最初の行と、前に書いた行から `interval_msec` 以上たった行だけを書きます。物理の刻みが 1 ms なら、1 で全周期を書きます。
+  - **interval_usec**: `interval_msec` と同じ意味の間隔を µs で書きます（正の整数）。物理の刻みが 1 ms より細かいとき
+    （例：PILS と同じ 125 µs）に、刻みごとに書くために使います。`interval_msec` と同時には書けません（設定エラー）。
+    物理の刻み（`timeStep`、µs）の正の整数倍でなければ設定エラーです。
+  - **interval_usec_by_file**: ログファイルごとの間隔（µs、正の整数）。キーは CSV のファイル名（例 `"log_gyro.csv"`。
+    `binary` でも `.csv` の名前で書く）。書いたファイルだけがこの間隔になり、ほかのファイルは `interval_usec` か
+    `interval_msec` の間隔のままです。値は物理の刻みの正の整数倍でなければ設定エラーです。機体のログファイル
+    （`drone_dynamics.csv`、`log_*.csv` など機体が作るもの）にない名前を書くと設定エラーです。
+    例：振動を高い周期で見るときに、`log_gyro.csv`、`log_acc.csv`、`log_imu_vibration.csv` だけを 125 µs にする。
   - ログの形式・精度・間隔は、記録の仕方だけを変えます。機体の物理と制御の動きは変わりません。
 - **logOutputDirectory**: ログファイルの出力ディレクトリへのパス。例: `"./"`。
 - **logOutput**: 各種センサーとMAVLinkのログ出力の有効/無効。
@@ -102,6 +110,13 @@ SITLで飛ばすときの設定は、[SITLで使う設定](#sitlで使う設定)
 
 ```json
 "logging": { "mode": "binary", "precision": "f32", "interval_msec": 8 }
+```
+
+例（物理 125 µs で、IMU と振動のログだけを刻みごとに書き、ほかは 1 ms ごと）:
+
+```json
+"logging": { "mode": "binary", "interval_usec": 1000,
+             "interval_usec_by_file": { "log_gyro.csv": 125, "log_acc.csv": 125, "log_imu_vibration.csv": 125 } }
 ```
 
 HKBLOG は `python tuning/tools/hblog_to_csv.py <ファイルまたはディレクトリ>` で、CSV ロガーと同じ内容の CSV に変換できます。
@@ -331,11 +346,18 @@ MJBはMuJoCo version-boundな実行成果物であり、異なるMuJoCo version�
   - **rotorPositions**: ローターの位置と回転方向。
     - **position**: 位置 [x, y, z] (m)。
     - **rotationDirection**: 回転方向 (CW: -1.0, CCW: 1.0)。
+    - **thrustScale**、**torqueScale**（省略可）: そのローターの推力係数（`rotor.dynamics_constants.Ct`）と
+      トルク係数（`Cq`。反トルクとモーターの負荷の両方）に掛ける倍率。モーターやプロペラの個体差を表します。
+      どのローターにも書かなければ、今までと同じ計算です。1 つでも書く場合は、すべてのローターに両方を書きます
+      （0 より大きい有限の数）。`thruster.vendor` が `MuJoCo`、`rotor.vendor` が `BatteryModel` のときだけ
+      使えます。条件に合わない設定は、読み込み時にエラーになります。PX4 側のパラメータ（`CA_ROTOR*`）は変えません。
   - **Ct**: 推力係数 (Ns^2/rad^2)。
 - **sensors**: 各種センサーの設定。
   - **sampleCount**: サンプル数。
   - **noise**: ノイズレベル（標準偏差）。ノイズがない場合は `0`。
-  - **updatePeriodMsec**: センサーが新しい値を出す周期（1〜3,600,000の整数、ms）。`acc`と`gyro`は両方に同じ値を
+  - **updatePeriodMsec**: センサーが新しい値を出す周期（0 より大きく 3,600,000 以下、ms）。1 ms 未満や小数も書けます
+    （例：物理の刻み 125 µs で 2 kHz の IMU なら `0.5`）。µs の整数にならない値（例 `0.0005`）は設定エラーです。
+    整数で書いた設定の意味は変わりません。`acc`と`gyro`は両方に同じ値を
     指定します。すべての周期は`simulation.timeStep`の整数倍にします。PX4 SITLでは`baro`と`mag`をさらに
     IMU送信周期の整数倍にします（Control Linkでは各EKF入力周期を独立に設定できます）。
     未指定時は従来動作を維持します。Control Linkでは対応する`controller.ekf.*IntervalUsec`の既定値になり、

@@ -2,6 +2,7 @@
 
 #include "isensor.hpp"
 #include "idrone_dynamics.hpp"
+#include <cstdint>
 
 namespace hako::aircraft {
 
@@ -35,7 +36,11 @@ public:
         return sensor_value_without_noise_in_atm();
     }
 #endif
+    // The sea-level atmosphere used by the sensor, including retained valid weather.
+    virtual bool get_sea_level_atmosphere(double&, double&) const { return false; }
     virtual DroneBarometricPressureType sensor_value() = 0;
+    virtual std::uint64_t sample_sequence() const { return 0; }
+    virtual bool has_sample_sequence() const { return false; }
     virtual double sensor_value_without_noise_in_atm() = 0;
 };
 
