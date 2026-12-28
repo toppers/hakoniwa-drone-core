@@ -26,8 +26,13 @@ OS別バイナリをGitHub Releasesから取得します。
 | --- | --- |
 | `mac.zip` | macOS（Appleシリコン） |
 | `lnx.zip` | Ubuntu 22.04 / 24.04、WSL2（x86_64） |
+| `win.zip` | Windows 11（x64） |
 
-Windows用のバイナリは提供していません。Windowsでは、WSL2のUbuntuで`lnx.zip`かDockerイメージを使ってください。
+Windowsの`win.zip`について：
+
+- Microsoftの[Visual C++ 2015-2022 再頒布可能パッケージ（x64）](https://aka.ms/vs/17/release/vc_redist.x64.exe)が必要です。
+- PX4 / ArduPilotとの接続は、`win.zip`では確認していません。WSL2のUbuntuで`lnx.zip`かDockerイメージを使ってください。
+- C++の静的ライブラリは入っていません。Cの関数は、`hako_service_c.dll`と`hako_service_c.lib`で使えます。
 
 前の版のディレクトリへ上書きせず、新しいディレクトリへ展開して、設定を移してください。
 Dockerイメージも`v5.5.0`を使います（`bash docker/pull-image.bash`）。

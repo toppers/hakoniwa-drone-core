@@ -401,7 +401,8 @@ v3.6.0での対応:
 
 * サポートOS
   * Arm系Mac
-  * Windows WSL2（Windows用のバイナリは提供していません。WSL2でLinux版を使います）
+  * Windows 11
+  * Windows WSL2（Linux版を使います）
   * Ubuntu 22.0.4, 24.04
 
 * ビルド・テストツール
@@ -426,7 +427,7 @@ v3.6.0での対応:
 
 | 項目 | 説明 | 箱庭あり版 | 箱庭なし版 |
 |------|------|------------|------------|
-| OS環境 | macOS (Arm対応) / Linux / Windows（WSL2） | ✅ | ✅ |
+| OS環境 | Windows / macOS (Arm対応) / Linux / WSL2 | ✅ | ✅ |
 | Python環境 | `Python 3.12 以上` を使用 | ✅ | ✅ |
 | Unity | [hakoniwa-unity-drone](https://github.com/hakoniwalab/hakoniwa-unity-drone) の実行に必要 | ✅ | ❌ |
 | Unreal Engine | [hakoniwa-unreal-drone](https://github.com/hakoniwalab/hakoniwa-unreal-drone) の実行に必要 | ✅ | ❌ |
@@ -460,9 +461,12 @@ v3.6.0での対応:
 | ファイル名 | 対応OS | 説明 |
 |------------|--------|------|
 | `mac.zip`  | macOS  | M1/M2/M3などのArm Mac対応 |
-| `lnx.zip`  | Ubuntu | Ubuntu 22.04 / 24.04対応（WindowsではWSL2で使用） |
+| `lnx.zip`  | Ubuntu | Ubuntu 22.04 / 24.04対応（WSL2を含む） |
+| `win.zip`  | Windows | Windows 11対応 |
 
-> Windows用のバイナリ（`win.zip`）は提供していません。過去のリリースの分も公開を終了しました。Windowsでは、WSL2のUbuntuで`lnx.zip`を使ってください。
+> `win.zip`を使うには、Microsoftの[Visual C++ 2015-2022 再頒布可能パッケージ（x64）](https://aka.ms/vs/17/release/vc_redist.x64.exe)が必要です。
+> PX4 / ArduPilotとの接続は、`win.zip`では確認していません。WSL2のUbuntuで`lnx.zip`かDockerイメージを使ってください。
+> v5.2.0以前の`win.zip`は、公開を終了しました。
 
 ZIPを展開すると、以下のようなバイナリファイルが含まれています：
 
@@ -480,6 +484,7 @@ ZIPを展開すると、以下のようなバイナリファイルが含まれ�
 
 - macOS: `mac-drone_visual_state_publisher`
 - Linux: `linux-drone_visual_state_publisher`
+- Windows: `win-drone_visual_state_publisher.exe`
 
 `tools/launch-fleets-scale-perf.bash` などの launcher 系スクリプトは、既定でこの配布先バイナリを利用します。
 必要に応じて `HAKO_VISUAL_STATE_PUBLISHER_BIN` で上書きできます。
