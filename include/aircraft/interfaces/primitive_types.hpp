@@ -3,6 +3,7 @@
 #include <glm/vec3.hpp>
 #include <math.h>
 #include <cmath>
+#include <cstdint>
 #include "physics/body_physics.hpp"
 
 namespace hako::aircraft {
@@ -324,7 +325,7 @@ typedef struct {
  * Note: For more information on the structure and units, refer to the MAVLink HIL_GPS message specifications.
  * URL: https://mavlink.io/en/messages/common.html#HIL_GPS
  */
-typedef struct {
+struct DroneGpsDataType {
     double lat;                  // Latitude in degrees
     double lon;                  // Longitude in degrees
     double alt;                  // Altitude in meters
@@ -337,7 +338,10 @@ typedef struct {
     int num_satelites_visible;   // Number of satellites visible
     double eph;                  // Horizontal dilution of position
     double epv;                  // Vertical dilution of position
-} DroneGpsDataType;
+    bool no_fix{};               // A zero-initialized value still represents a 3D fix.
+
+    std::uint8_t fix_type() const { return no_fix ? 0 : 3; }
+};
 
 /*
  * Conversion Macros for GPS Data to MAVLink Format
@@ -367,7 +371,7 @@ typedef struct {
 #define DOP_TO_UINT16(dop) ((dop) >= 0 ? static_cast<uint16_t>((dop) * 1) : UINT16_MAX)
 
 // PX4 SITL interprets HIL_GPS eph/epv as centimetres and divides them by 100. This conversion is
-// only for the new components.sensors.gps.accuracy path; the legacy DOP_TO_UINT16 path stays intact.
+// used for metric GPS accuracy, including the accuracy reported without a fix.
 inline uint16_t px4_hil_gps_accuracy_m_to_cm(double value_m, double default_m)
 {
     const double effective = (std::isfinite(value_m) && value_m >= 0.0) ? value_m : default_m;

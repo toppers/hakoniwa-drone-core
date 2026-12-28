@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 
 #include "aircraft/interfaces/primitive_types.hpp"
 #include "aircraft/interfaces/idisturbance.hpp"
@@ -38,6 +39,8 @@ public:
 
     virtual DroneVelocityType get_propeller_wind() const = 0;
     virtual int get_collided_counts() const = 0;
+    virtual std::optional<bool> ground_contact() const { return std::nullopt; }
+    virtual std::optional<bool> obstacle_contact() const { return std::nullopt; }
 
     virtual DroneVelocityBodyFrameType get_vel_body_frame() const = 0;
     virtual DroneAngularVelocityBodyFrameType get_angular_vel_body_frame() const = 0;

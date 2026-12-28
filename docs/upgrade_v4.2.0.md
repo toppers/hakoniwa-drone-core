@@ -1,5 +1,7 @@
 # Hakoniwa Drone Simulator v4.1.1 → v4.2.0 アップデート手順
 
+> Windows用のバイナリ（`win.zip`）は、公開を終了しました。以下の`win.zip`の記述は、公開当時のものです。
+
 ## はじめに
 
 Hakoniwa Drone Simulator v4.2.0は、MuJoCo 3.16.0への更新と、PX4 SITL・ArduPilot SITLで実機に近い

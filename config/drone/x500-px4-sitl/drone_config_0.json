@@ -185,8 +185,8 @@
   },
   "configVersion": "4.2",
   "validatedWith": {
-    "mujoco": "3.16.0",
-    "droneProVersion": "4.2.0",
+    "mujoco": "4.2.0",
+    "droneProVersion": "5.4.0",
     "px4Autopilot": "a1726d316a941af9524f6279eb293a713d8fdcac"
   }
 }

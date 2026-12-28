@@ -16,6 +16,7 @@ namespace hako::logger {
 struct LogEntryType {
     ILog* log;
     std::unique_ptr<ILogFile> log_file;
+    uint64_t interval_usec;
     uint64_t last_write_usec{0};
     bool has_written{false};
 };
@@ -24,7 +25,10 @@ class IHakoLogger {
 public:
     virtual ~IHakoLogger() = default;
     virtual std::vector<LogEntryType>& get_entries() = 0;
-    virtual void add_entry(ILog& log, std::unique_ptr<ILogFile> log_file) = 0;
+    virtual void add_entry(
+        ILog& log,
+        std::unique_ptr<ILogFile> log_file,
+        uint64_t interval_usec = 0) = 0;
     virtual void run() = 0;
     virtual void flush() = 0;
     virtual void reset() = 0;

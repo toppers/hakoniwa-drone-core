@@ -2,6 +2,8 @@
 
 #include "config/drone_config.hpp"
 #include <array>
+#include <optional>
+#include <stdexcept>
 
 #include "aircraft/interfaces/idrone_dynamics.hpp"
 #include "aircraft/interfaces/irotor_dynamics.hpp"
@@ -13,13 +15,20 @@
 #include "aircraft/interfaces/isensor_gps.hpp"
 #include "aircraft/interfaces/isensor_gyro.hpp"
 #include "aircraft/interfaces/isensor_mag.hpp"
+#include "aircraft/interfaces/isensor_range.hpp"
 
 #include <memory>
 #include <vector>
 
 namespace hako::aircraft {
 
+namespace impl {
+class SensorFaultAccess;
+}
+
 class IAirCraft: public IAirCraftInputAccessor, public std::enable_shared_from_this<IAirCraft> {
+    friend class impl::SensorFaultAccess;
+
 protected:
     bool            enable_disturbance = false;
     IDroneDynamics *drone_dynamics = nullptr;
@@ -34,6 +43,7 @@ protected:
     ISensorGps *gps = nullptr;
     ISensorGyro *gyro = nullptr;
     ISensorMag *mag = nullptr;
+    std::unique_ptr<ISensorRange> range_sensor_;
     std::string robo_name;
     int index = 0;
     bool enable_rotor_control = false;
@@ -146,6 +156,27 @@ public:
         (void)gyro_body_radps;
         return false;
     }
+    virtual void set_propeller_unbalance(std::size_t rotor, double mass_kg,
+                                         std::optional<double> radius_m = std::nullopt)
+    {
+        (void)rotor;
+        (void)mass_kg;
+        (void)radius_m;
+        throw std::runtime_error("propeller_damage needs components.propellerVibration");
+    }
+    virtual void clear_propeller_unbalance()
+    {
+        throw std::runtime_error("propeller_damage needs components.propellerVibration");
+    }
+    // Check that the proposed setting is supported without changing the aircraft.
+    virtual void check_propeller_unbalance(std::size_t rotor, double mass_kg,
+                                           std::optional<double> radius_m = std::nullopt) const
+    {
+        (void)rotor;
+        (void)mass_kg;
+        (void)radius_m;
+        throw std::runtime_error("propeller_damage needs components.propellerVibration");
+    }
     /*
      * The state of rotor rotor_index as the last run left it (speed, current,
      * voltage, duty). false for an index the aircraft does not have.
@@ -220,6 +251,7 @@ public:
             this->baro->set_aircraft_input_accessor(std::static_pointer_cast<IAirCraftInputAccessor>(shared_from_this()));
         }
     }
+    bool has_baro() const { return baro != nullptr; }
     ISensorBaro& get_baro()
     {
         return *baro;
@@ -235,6 +267,12 @@ public:
     {
         return *gyro;
     }
+
+    void set_range_sensor(std::unique_ptr<ISensorRange> sensor)
+    {
+        range_sensor_ = std::move(sensor);
+    }
+    const ISensorRange* get_range_sensor() const { return range_sensor_.get(); }
 
     void set_mag(ISensorMag *src)
     {

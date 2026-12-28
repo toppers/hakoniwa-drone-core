@@ -17,7 +17,7 @@ WSL2 の Ubuntu と Docker を用意し、Windows の `/mnt/c` ではなく WSL2
 └── PX4-Autopilot/             # WSL2 ホストで SITL を起動する場所
 ```
 
-この手順は `toppersjp/hakoniwa-drone-core:v5.0.0` を使用します。イメージに含まれる Linux 実行バイナリは Release の `lnx.zip`（SHA-256: `0cb0e271c107c0c031111d58eff934540f9e748ad6ca2cc5ec646f6a90e879fc`）と同一のため、ここでは `-p lnx.zip` を付けません。`-p` は手元の Release 配布物でイメージ内バイナリを明示的に上書きしたい場合にだけ使います。
+この手順は `docker/latest_version.txt` の版の `toppersjp/hakoniwa-drone-core` を使用します。イメージに含まれる Linux 実行バイナリは、同じ版の Release の `lnx.zip` と同一のため、ここでは `-p lnx.zip` を付けません。`-p` は手元の Release 配布物でイメージ内バイナリを明示的に上書きしたい場合にだけ使います。
 
 ```bash
 mkdir -p ~/project

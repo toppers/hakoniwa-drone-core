@@ -56,6 +56,15 @@ struct RotorPosition {
     std::vector<double> position;
     double rotationDirection{};
 };
+/*
+ * Per-rotor scale of the thrust coefficient Ct and the torque coefficient Cq
+ * (motor and propeller unit-to-unit differences, issue #395). Read by
+ * getCompThrusterRotorScales(); absent from every rotor = no scaling.
+ */
+struct RotorScale {
+    double thrustScale{1.0};
+    double torqueScale{1.0};
+};
 #define DEGREE2RADIAN(v)    ( (v) * M_PI / (180.0) )
 #define RADIAN2DEGREE(v)    ( (180.0 * (v)) / M_PI )
 
@@ -467,8 +476,11 @@ public:
         }
         return std::nullopt;
     }
+    bool hasCompRotorRadius() const {
+        return configJson["components"]["rotor"].contains("radius");
+    }
     double getCompRotorRadius() const {
-        if (!configJson["components"]["rotor"].contains("radius")) {
+        if (!hasCompRotorRadius()) {
             std::cerr << "ERROR: Rotor radius is not defined in the configuration." << std::endl;
             return 0.1;
         }
@@ -485,6 +497,57 @@ public:
             positions.push_back(pos);
         }
         return positions;
+    }
+
+    /*
+     * Per-rotor Ct/Cq scales from components.thruster.rotorPositions[i].thrustScale
+     * and .torqueScale (issue #395).
+     * - No rotor has either key: returns an empty vector (the model is unchanged).
+     * - Otherwise every rotor must have both keys, each a finite number > 0, and the
+     *   vehicle must use the MuJoCo thruster with the BatteryModel rotor (the only
+     *   path where each rotor computes its own thrust, anti-torque and load torque).
+     *   Anything else throws std::runtime_error naming the rotor and the key.
+     */
+    std::vector<RotorScale> getCompThrusterRotorScales() const {
+        const auto& items = configJson["components"]["thruster"]["rotorPositions"];
+        bool any = false;
+        for (const auto& item : items) {
+            if (item.contains("thrustScale") || item.contains("torqueScale")) {
+                any = true;
+                break;
+            }
+        }
+        if (!any) {
+            return {};
+        }
+        if (getCompThrusterVendor() != "MuJoCo" || getCompRotorVendor() != "BatteryModel") {
+            throw std::runtime_error(
+                "components.thruster.rotorPositions[].thrustScale/torqueScale need "
+                "components.thruster.vendor \"MuJoCo\" and components.rotor.vendor \"BatteryModel\"");
+        }
+        std::vector<RotorScale> scales;
+        std::size_t index = 0;
+        for (const auto& item : items) {
+            RotorScale scale;
+            for (const char* key : {"thrustScale", "torqueScale"}) {
+                const std::string name = "components.thruster.rotorPositions[" + std::to_string(index) + "]." + key;
+                if (!item.contains(key)) {
+                    throw std::runtime_error(name + " is missing: when one rotor has a scale, every rotor must set "
+                                             "both thrustScale and torqueScale");
+                }
+                if (!item[key].is_number()) {
+                    throw std::runtime_error(name + " must be a number");
+                }
+                const double value = item[key].get<double>();
+                if (!std::isfinite(value) || value <= 0.0) {
+                    throw std::runtime_error(name + " must be a finite number greater than 0");
+                }
+                (std::string(key) == "thrustScale" ? scale.thrustScale : scale.torqueScale) = value;
+            }
+            scales.push_back(scale);
+            ++index;
+        }
+        return scales;
     }
 
     double getCompThrusterParameter(const std::string& param_name) const {
@@ -619,6 +682,8 @@ public:
     // [SEN-VIB-040] components.propellerVibration; nullopt when absent or enabled is false.
     std::optional<hako::aircraft::impl::RotorVibrationConfig> getRotorVibrationConfig() const;
 #endif
+    std::optional<RangeSensorConfig> getCompRangeSensorConfig() const;
+
     // components.sensors.<name>.delayMsec: the sensor's transport delay (0 when absent).
     // The standard sensor path applies it.
     // components.sensors.<name>.softDelayMsec: the flight controller software's own lag before it
@@ -671,6 +736,8 @@ public:
         }
         return sensors[sensor_name]["delayMsec"].get<double>();
     }
+    // Whole milliseconds only (a fractional period is rejected); the aircraft, the EKF and the SITL periods read
+    // getCompSensorUpdatePeriodUsec below, which also takes fractional milliseconds.
     std::optional<std::uint64_t> getCompSensorUpdatePeriodMsec(const std::string& sensor_name) const {
         if (!configJson.contains("components") || !configJson["components"].contains("sensors")) {
             return std::nullopt;
@@ -709,6 +776,52 @@ public:
                 + ".updatePeriodMsec must not exceed 3600000 ms");
         }
         return period_msec;
+    }
+    // [SEN-COM-177] components.sensors.<name>.updatePeriodMsec in microseconds. The period may be a fraction of a
+    // millisecond (e.g. 0.5 for a 2 kHz IMU on a 125 us physics step); it must be positive, finite, at most
+    // 3600000 ms and a whole number of microseconds. An integer value gives exactly value * 1000, as before.
+    std::optional<std::uint64_t> getCompSensorUpdatePeriodUsec(const std::string& sensor_name) const {
+        if (!configJson.contains("components") || !configJson["components"].contains("sensors")) {
+            return std::nullopt;
+        }
+        const auto& sensors = configJson["components"]["sensors"];
+        if (!sensors.contains(sensor_name) || !sensors[sensor_name].is_object()
+            || !sensors[sensor_name].contains("updatePeriodMsec")) {
+            return std::nullopt;
+        }
+        const auto name = "components.sensors." + sensor_name + ".updatePeriodMsec";
+        const auto& value = sensors[sensor_name]["updatePeriodMsec"];
+        constexpr std::uint64_t kMaximumSensorUpdatePeriodMsec = 3600000;
+        if (value.is_number_unsigned() || value.is_number_integer()) {
+            if (value.is_number_integer() && !value.is_number_unsigned() && value.get<std::int64_t>() <= 0) {
+                throw std::runtime_error(name + " must be positive");
+            }
+            const auto period_msec = value.is_number_unsigned()
+                ? value.get<std::uint64_t>() : static_cast<std::uint64_t>(value.get<std::int64_t>());
+            if (period_msec == 0) {
+                throw std::runtime_error(name + " must be positive");
+            }
+            if (period_msec > kMaximumSensorUpdatePeriodMsec) {
+                throw std::runtime_error(name + " must not exceed 3600000 ms");
+            }
+            return period_msec * 1000;
+        }
+        if (!value.is_number_float()) {
+            throw std::runtime_error(name + " must be a positive number of milliseconds");
+        }
+        const double period_msec = value.get<double>();
+        if (!std::isfinite(period_msec) || period_msec <= 0.0) {
+            throw std::runtime_error(name + " must be a positive number of milliseconds");
+        }
+        if (period_msec > static_cast<double>(kMaximumSensorUpdatePeriodMsec)) {
+            throw std::runtime_error(name + " must not exceed 3600000 ms");
+        }
+        const double period_usec = period_msec * 1000.0;
+        const double rounded_usec = std::round(period_usec);
+        if (rounded_usec < 1.0 || std::fabs(period_usec - rounded_usec) > 1e-6) {
+            throw std::runtime_error(name + " must be a whole number of microseconds");
+        }
+        return static_cast<std::uint64_t>(rounded_usec);
     }
     hako::config::GpsSensorQualityConfig getCompGpsSensorQualityConfig() const {
         hako::config::GpsSensorQualityConfig cfg{};
@@ -974,8 +1087,8 @@ public:
                 info.altitude_from_takeoff = reference == "takeoff";
             }
         }
-        const auto acc_period = getCompSensorUpdatePeriodMsec("acc");
-        const auto gyro_period = getCompSensorUpdatePeriodMsec("gyro");
+        const auto acc_period = getCompSensorUpdatePeriodUsec("acc");
+        const auto gyro_period = getCompSensorUpdatePeriodUsec("gyro");
         if (acc_period.has_value() != gyro_period.has_value()) {
             throw std::runtime_error(
                 "components.sensors.acc.updatePeriodMsec and gyro.updatePeriodMsec must both be set");
@@ -985,12 +1098,12 @@ public:
                 "components.sensors.acc.updatePeriodMsec and gyro.updatePeriodMsec must be equal");
         }
         const auto apply_period = [&](const char* interval_name, const char* sensor_name,
-                                      const std::optional<std::uint64_t>& period_msec,
+                                      const std::optional<std::uint64_t>& period_usec,
                                       bool explicit_interval, std::uint64_t& interval_usec) {
-            if (!period_msec) {
+            if (!period_usec) {
                 return;
             }
-            const std::uint64_t derived_usec = *period_msec * 1000;
+            const std::uint64_t derived_usec = *period_usec;
             if (explicit_interval) {
                 if (interval_usec != derived_usec && !sensor_update_warning_emitted_) {
                     std::cerr << "WARNING: controller.ekf." << interval_name
@@ -1003,13 +1116,13 @@ public:
                 interval_usec = derived_usec;
             }
         };
+        const auto baro_period = getCompSensorUpdatePeriodUsec("baro");
+        const auto mag_period = getCompSensorUpdatePeriodUsec("mag");
+        const auto gps_period = getCompSensorUpdatePeriodUsec("gps");
         apply_period("imu", "acc/gyro", acc_period, explicit_imu, info.imu_interval_usec);
-        apply_period("mag", "mag", getCompSensorUpdatePeriodMsec("mag"), explicit_mag, info.mag_interval_usec);
-        apply_period("baro", "baro", getCompSensorUpdatePeriodMsec("baro"), explicit_baro, info.baro_interval_usec);
-        apply_period("gps", "gps", getCompSensorUpdatePeriodMsec("gps"), explicit_gps, info.gps_interval_usec);
-        const auto baro_period = getCompSensorUpdatePeriodMsec("baro");
-        const auto mag_period = getCompSensorUpdatePeriodMsec("mag");
-        const auto gps_period = getCompSensorUpdatePeriodMsec("gps");
+        apply_period("mag", "mag", mag_period, explicit_mag, info.mag_interval_usec);
+        apply_period("baro", "baro", baro_period, explicit_baro, info.baro_interval_usec);
+        apply_period("gps", "gps", gps_period, explicit_gps, info.gps_interval_usec);
         const bool has_update_period = acc_period || baro_period || mag_period || gps_period;
         const std::uint64_t simulation_step_usec = has_update_period
             ? static_cast<std::uint64_t>(std::llround(getSimTimeStep() * 1000000.0))
@@ -1019,8 +1132,8 @@ public:
         }
         const auto validate_period = [simulation_step_usec](
                                          const char* sensor,
-                                         const std::optional<std::uint64_t>& period_msec) {
-            if (period_msec && ((*period_msec * 1000) % simulation_step_usec != 0)) {
+                                         const std::optional<std::uint64_t>& period_usec) {
+            if (period_usec && (*period_usec % simulation_step_usec != 0)) {
                 throw std::runtime_error(
                     std::string("components.sensors.") + sensor
                     + ".updatePeriodMsec must be a multiple of simulation.timeStep");

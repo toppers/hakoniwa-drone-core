@@ -1,9 +1,11 @@
 #pragma once
 
+#include <array>
 #include <string>
 #include <vector>
 #include <optional>
 #include <cstdint>
+#include <map>
 
 namespace hako::config {
     enum class LoggingMode {
@@ -16,6 +18,15 @@ namespace hako::config {
         LoggingMode mode{LoggingMode::Csv};
         bool float32{false};
         std::uint64_t interval_msec{1};
+        std::uint64_t interval_usec{1000};
+        std::map<std::string, std::uint64_t> interval_usec_by_file;
+    };
+    struct RangeSensorConfig {
+        std::uint64_t update_period_usec{50000};
+        double noise_stddev_m{0.0};
+        double min_distance_m{0.1};
+        double max_distance_m{10.0};
+        std::array<double, 3> mount_position_m{};
     };
     struct OutOfBoundsReset {
         std::vector<bool> position; /* X, Y, Z */
