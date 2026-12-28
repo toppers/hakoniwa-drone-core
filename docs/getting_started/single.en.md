@@ -192,13 +192,12 @@ cmake ..
 make
 ```
 
-### Build steps on Windows
+### On Windows
 
-```powershell
-cd src
-cmake -G "Visual Studio 17 2022" -A x64 -DHAKO_DRONE_OPTION_FILEPATH="cmake-options\win-cmake-options.cmake" .
-cmake --build . --config Release
-```
+This sample links with the static C++ libraries of the binary package. `win.zip` does not have them, so the sample
+cannot be built on Windows. Build it in Ubuntu on WSL2, or use `win-drone_service_rc.exe` of `win.zip` as it is.
+
+To use the simulator in your own program on Windows, call the C functions of `hako_service_c.dll` (link with `hako_service_c.lib`).
 
 
 ---

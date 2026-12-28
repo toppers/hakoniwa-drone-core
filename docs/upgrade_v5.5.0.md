@@ -26,8 +26,13 @@ OS別バイナリをGitHub Releasesから取得します。
 | --- | --- |
 | `mac.zip` | macOS（Appleシリコン） |
 | `lnx.zip` | Ubuntu 22.04 / 24.04、WSL2（x86_64） |
+| `win.zip` | Windows 11（x64） |
 
-Windows用のバイナリは提供していません。Windowsでは、WSL2のUbuntuで`lnx.zip`かDockerイメージを使ってください。
+Windowsの`win.zip`について：
+
+- Microsoftの[Visual C++ 2015-2022 再頒布可能パッケージ（x64）](https://aka.ms/vs/17/release/vc_redist.x64.exe)が必要です。
+- PX4 / ArduPilotとの接続は、`win.zip`では確認していません。WSL2のUbuntuで`lnx.zip`かDockerイメージを使ってください。
+- C++の静的ライブラリは入っていません。Cの関数は、`hako_service_c.dll`と`hako_service_c.lib`で使えます。
 
 前の版のディレクトリへ上書きせず、新しいディレクトリへ展開して、設定を移してください。
 Dockerイメージも`v5.5.0`を使います（`bash docker/pull-image.bash`）。
@@ -95,6 +100,8 @@ RPCの着陸は、離陸を頼んだときの高さに戻れば完了になり�
 - PX4 SITL：機体をアームしたときに、PX4の中の電池の値の更新が止まることがあります（WSL2で26回の起動のうち4回）。
   その飛行は続けられますが、同じ起動のままでの次の離陸を、PX4が`Battery unhealthy`で断ります。
   PX4 SITL側の問題なので、PX4と箱庭を起動し直してください。
+- 箱庭ありの本体（`main_hako_drone_service`など）を強制終了すると、タイミングによって、次の起動で本体が落ちます。
+  箱庭コアの`hako-cmd check`の結果が`ABORT`のときが、この状態です。ほかの箱庭のプロセスを止めてから`hako-cmd recover`を実行すると、また起動できます。
 - 渋谷のサンプル（`legacy/config/drone/mujoco-shibuya-api-*`）：移動すると、目標のまわりを約0.5 mで回り続けます。また、屋上に着陸しても
   着陸の応答が返りません。どちらも前の版と同じです。
 
